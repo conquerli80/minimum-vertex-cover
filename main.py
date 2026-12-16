@@ -35,6 +35,15 @@ def max_clique(adj, n):
                 q &= ~a[v]
         return verts, colors
 
+    # greedy clique lower bound first, so branch-and-bound prunes earlier
+    cand = (1 << n) - 1
+    greedy = 0
+    while cand:
+        v = max((i for i in range(n) if cand >> i & 1), key=lambda i: bin(a[i] & cand).count('1'))
+        greedy += 1
+        cand &= a[v]
+    best[0] = greedy
+
     sys.setrecursionlimit(10000)
     def expand(depth, P):
         verts, colors = color_sort(P)
